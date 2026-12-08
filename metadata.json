@@ -1,0 +1,18 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "kotpro203"
+            }
+        ],
+        "Category": "System Information",
+        "Description": "Material 3 Expressive system monitor widget for KDE Plasma 6",
+        "Icon": "utilities-system-monitor",
+        "Id": "m3expressivetaskmanager",
+        "License": "GPL-3.0-or-later",
+        "Name": "M3 Expressive Task Manager",
+        "Version": "1.0.0"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}
