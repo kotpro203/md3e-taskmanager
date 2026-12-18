@@ -124,6 +124,14 @@ function sanitizeDeviceId(val) {
     return /^[a-zA-Z0-9._-]+$/.test(s) ? s : "all"
 }
 
+// KSystemStats can use a volume label as the disk sensor's path segment.
+function sanitizeDiskDeviceId(val) {
+    if (typeof val !== "string") return "all"
+    const s = val.trim()
+    if (!s || s === "." || s === ".." || /[/\\\x00-\x1f\x7f]/.test(s)) return "all"
+    return s
+}
+
 function resolveColorHue(val, swatches) {
     if (typeof val === "number") return clampHue(val)
     if (typeof val === "string") {
@@ -371,7 +379,7 @@ function resolveConfig(data, swatches) {
     }
 
     const gpuDevice = sanitizeDeviceId(d.gpu_device)
-    const diskDevice = sanitizeDeviceId(d.disk_device)
+    const diskDevice = sanitizeDiskDeviceId(d.disk_device)
     const showCpuTemp = d.show_cpu_temp === undefined ? true : Boolean(d.show_cpu_temp)
 
     return {

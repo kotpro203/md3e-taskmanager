@@ -122,6 +122,13 @@ assert.deepEqual(Array.from(resTeal.metrics), ["cpu", "gpu"])
 assert.equal(resTeal.gpuDevice, "gpu0")
 assert.equal(resTeal.diskDevice, "all")
 assert.equal(resTeal.showCpuTemp, false)
+assert.equal(ctx.resolveConfig(ctx.parseToml('disk_device = "Диск данных"').data, swatches).diskDevice, "Диск данных")
+assert.equal(ctx.resolveConfig({ disk_device: "backup..2026", gpu_device: "gpu .. 0" }, swatches).diskDevice, "backup..2026")
+assert.equal(ctx.resolveConfig({ gpu_device: "gpu .. 0" }, swatches).gpuDevice, "all")
+for (const invalidDisk of [".", "..", "disk/all", "volume\rname", "volume\x00name"]) {
+    assert.equal(ctx.resolveConfig({ disk_device: invalidDisk }, swatches).diskDevice, "all")
+}
+
 
 const resNum = ctx.resolveConfig({ color: 0.5, metrics: [] }, swatches)
 assert.equal(resNum.seedHue, 0.5)
