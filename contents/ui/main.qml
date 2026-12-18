@@ -40,6 +40,7 @@ PlasmoidItem {
     property double lastConfigReadMs: 0
     property bool configReadInFlight: false
     property bool configReadQueued: false
+    property bool configReadFailed: false
     property int configSeq: 0
     readonly property string instanceTag: Math.floor(Math.random() * 1000000).toString(36)
 
@@ -167,7 +168,11 @@ PlasmoidItem {
             cmd += "mkdir -p \"$d\" && ([ -e \"$f\" ] || (t=\"$d/config.$$.tmp\"; printf %s '" + defB64
                 + "' | base64 -d > \"$t\" && (mv -n \"$t\" \"$f\" 2>/dev/null || rm -f \"$t\"))) && "
         }
-        cmd += "cat \"$f\" 2>/dev/null || true #r-" + root.instanceTag + "-" + root.configSeq
+        // A missing file means defaults; unreadable data should not discard the current config.
+        cmd += "if [ -d \"$d\" ] && [ ! -x \"$d\" ]; then exit 1; "
+            + "elif [ -f \"$f\" ]; then cat \"$f\"; "
+            + "elif [ -e \"$f\" ] || [ -L \"$f\" ]; then exit 1; fi #r-"
+            + root.instanceTag + "-" + root.configSeq
         configReadSource.connectSource(cmd)
     }
 
@@ -212,8 +217,11 @@ PlasmoidItem {
             configReadSource.disconnectSource(sourceName)
             root.configReadInFlight = false
             root.configDirReady = true
+            const failed = Number(data["exit code"]) !== 0
+            if (failed && !root.configReadFailed) root.showToast("Не удалось прочитать config.toml")
+            root.configReadFailed = failed
             const raw = data["stdout"] || ""
-            if (raw !== root.lastConfigRaw) {
+            if (!failed && raw !== root.lastConfigRaw) {
                 const parsed = Logic.parseToml(raw)
                 if (!parsed.ok) {
                     root.lastConfigRaw = raw
