@@ -187,6 +187,15 @@ PlasmoidItem {
         onTriggered: root.loadConfig(false)
     }
 
+    // FolderListModel sees directory changes, but may miss writes to an existing file.
+    // Backstop it while the widget is visible; a collapsed panel reloads on expansion.
+    Timer {
+        interval: 2000
+        repeat: true
+        running: root.activeSampling
+        onTriggered: if (!root.configReadInFlight) root.loadConfig(false)
+    }
+
     Timer {
         id: toastTimer
         interval: 4000
