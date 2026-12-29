@@ -409,14 +409,11 @@ PlasmoidItem {
                             HoverHandler { id: tileHover }
 
                             // --- TIER 1: Full-bleed Stretched M3 Expressive Hero Card + Circular Ring ---
-                            Rectangle {
+                            M3HeroCard {
                                 id: heroCard
                                 visible: tile.isHero
                                 anchors.fill: parent
-                                topLeftRadius: tile.index === 0 ? 22 : 12
-                                topRightRadius: tile.index === 0 ? 12 : 22
-                                bottomLeftRadius: 22
-                                bottomRightRadius: 22
+                                tileIndex: tile.index
                                 color: tile.useTertiary ? m3.tertiaryContainer : m3.primaryContainer
                                 scale: tileHover.hovered ? 1.015 : 1.0
                                 clip: true
